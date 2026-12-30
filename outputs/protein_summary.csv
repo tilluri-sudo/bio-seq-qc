@@ -1,0 +1,5 @@
+file,id,amino_acids,weight_kda,isoelectric_point
+KIT.gb,NM_000222.3,976,109.9,6.54
+PDGFRA.gb,NM_006206.6,1089,122.7,5.05
+TP53.gb,NM_000546.6,393,43.7,6.33
+BRCA1.gb,NM_007294.4,1863,207.7,5.29
