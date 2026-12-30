@@ -33,6 +33,21 @@ def proteins_in(path):
                 break
 
 
+def make_table(rows):
+    """Return the results as a Markdown table."""
+    lines = [
+        "| Gene | Amino acids | Weight (kDa) | Isoelectric point |",
+        "|---|---|---|---|",
+    ]
+    for row in rows:
+        # The file name without ".gb" is the gene name
+        lines.append(
+            f"| {Path(row['file']).stem} | {row['amino_acids']} "
+            f"| {row['weight_kda']} | {row['isoelectric_point']} |"
+        )
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", help="GenBank files")
@@ -45,7 +60,6 @@ def main():
             row = {"file": Path(name).name, "id": record_id}
             row.update(summarize_protein(protein))
             rows.append(row)
-            print(row)
     if not rows:
         raise SystemExit("No annotated proteins found. Use GenBank (.gb) files.")
 
@@ -55,6 +69,11 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
+
+    # Show the table and save a copy next to the CSV file
+    table = make_table(rows)
+    print(table)
+    out.with_suffix(".md").write_text(table + "\n")
 
 
 if __name__ == "__main__":
