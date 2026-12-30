@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from Bio import SeqIO
+from Bio.Data import CodonTable
 from Bio.SeqUtils import gc_fraction
 
 from validate_seqs import FORMATS, validate_file
@@ -26,12 +27,20 @@ def check_cds(record):
     for feature in record.features:
         if feature.type != "CDS" or "translation" not in feature.qualifiers:
             continue
-        coding = feature.extract(record.seq)
+        qualifiers = feature.qualifiers
+        # Use the record's genetic code and starting position, if it lists them
+        table = int(qualifiers.get("transl_table", [1])[0])
+        offset = int(qualifiers.get("codon_start", [1])[0]) - 1
+        coding = feature.extract(record.seq)[offset:].upper()
         if len(coding) % 3 != 0:
             return "FAIL"
         # "*" marks a stop codon; there should be exactly one, at the end
-        protein = str(coding.translate())
-        expected = feature.qualifiers["translation"][0] + "*"
+        protein = str(coding.translate(table=table))
+        # Some genes start with a codon other than ATG that still makes Met
+        start_codons = CodonTable.unambiguous_dna_by_id[table].start_codons
+        if offset == 0 and str(coding[:3]) in start_codons:
+            protein = "M" + protein[1:]
+        expected = qualifiers["translation"][0] + "*"
         return "PASS" if protein == expected else "FAIL"
     # FASTA files have no annotation to compare against
     return "NA"
@@ -72,7 +81,7 @@ def main():
             print(row)
 
     outdir = Path(args.outdir)
-    outdir.mkdir(exist_ok=True)
+    outdir.mkdir(parents=True, exist_ok=True)
 
     with open(outdir / "qc_summary.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=results[0][0].keys())
