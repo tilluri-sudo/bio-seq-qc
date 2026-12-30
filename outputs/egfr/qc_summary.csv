@@ -1,0 +1,3 @@
+file,id,length,gc_fraction,n_count,cds_check
+EGFR.fasta,NM_005228.5,9905,0.4778,0,NA
+EGFR.gb,NM_005228.5,9905,0.4778,0,PASS
