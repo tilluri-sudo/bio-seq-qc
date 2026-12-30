@@ -7,8 +7,8 @@ Note: Replace "GENE_1,ACCESSION_1","GENE_2,ACCESSION_2" with the specific gene n
 Step 1: Activating the environment
 Make a new terminal, and run these commands individually (each line is one code strand)
 powershell
-Set-ExecutionPolicy -Scope Process RemoteSigned 
-.\.venv\Scripts\Activate.ps1
+Set-ExecutionPolicy -Scope Process RemoteSigned,
+.\\.venv\Scripts\Activate.ps1,
 python -m pip install -r requirements.txt
 
 Step 2: Find the accession
