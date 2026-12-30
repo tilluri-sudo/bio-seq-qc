@@ -36,9 +36,9 @@ def main():
     bars = ax.bar(list(values), list(values.values()))
     ax.bar_label(bars, fmt="%.1f%%")
     ax.set_ylabel("GC content (%)")
-    ax.set_title("GC content of four reference transcripts")
+    ax.set_title("GC content of reference transcripts")
     # Start at zero so differences are not visually exaggerated
-    ax.set_ylim(0, 65)
+    ax.set_ylim(0, 100)
     fig.tight_layout()
     fig.savefig(args.out, dpi=150)
     print(f"Saved {args.out}")
